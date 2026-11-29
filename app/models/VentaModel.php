@@ -449,7 +449,8 @@ class VentaModel
         int $idProducto,
         int $cantidad,
         float $precioUnitario,
-        float $subtotal
+        float $subtotal,
+        int $idUsuario
     ): int {
 
         $sql = "
@@ -457,6 +458,7 @@ class VentaModel
             (
                 id_venta,
                 id_producto,
+                id_usuario,
                 cantidad,
                 precio_unitario,
                 subtotal
@@ -465,6 +467,7 @@ class VentaModel
             (
                 :id_venta,
                 :id_producto,
+                :id_usuario,
                 :cantidad,
                 :precio_unitario,
                 :subtotal
@@ -476,6 +479,7 @@ class VentaModel
         $stmt->execute([
             ':id_venta' => $idVenta,
             ':id_producto' => $idProducto,
+            ':id_usuario' => $idUsuario,
             ':cantidad' => $cantidad,
             ':precio_unitario' => $precioUnitario,
             ':subtotal' => $subtotal

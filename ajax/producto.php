@@ -57,7 +57,10 @@ try {
 
         case 'GET':
 
-            if (isset($_GET['id'])) {
+            if (($_GET['accion'] ?? '') === 'inactivos') {
+                $respuesta = $controller->listarProductosInactivos();
+
+            } elseif (isset($_GET['id'])) {
 
                 $respuesta =
                     $controller->obtenerProducto(
@@ -105,10 +108,13 @@ try {
                 break;
             }
 
-            $respuesta =
-                $controller->crearProducto(
-                    $datos
+            if (($datos['accion'] ?? '') === 'restaurar') {
+                $respuesta = $controller->restaurarProducto(
+                    (int) ($datos['id_producto'] ?? 0)
                 );
+            } else {
+                $respuesta = $controller->crearProducto($datos);
+            }
 
             http_response_code($respuesta['codigo'] ?? ($respuesta['success'] ? 201 : 400));
             unset($respuesta['codigo']);

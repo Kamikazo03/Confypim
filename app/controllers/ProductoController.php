@@ -66,6 +66,39 @@ class ProductoController
         ];
     }
 
+    /**
+     * Listar los productos que se encuentran en la papelera.
+     *
+     * @return array
+     */
+    public function listarProductosInactivos(): array
+    {
+        return $this->productoModel->obtenerInactivos();
+    }
+
+    /**
+     * Restaurar un producto desactivado.
+     *
+     * @param int $id
+     * @return array
+     */
+    public function restaurarProducto(int $id): array
+    {
+        if ($id <= 0 || !$this->productoModel->restaurar($id)) {
+            return [
+                'success' => false,
+                'message' => 'El producto no existe en la papelera.',
+                'codigo' => 404
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Producto restaurado correctamente.',
+            'codigo' => 200
+        ];
+    }
+
     /* ==========================================================
      * DASHBOARD
      * ========================================================== */

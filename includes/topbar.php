@@ -61,7 +61,8 @@ if (!preg_match('/^avatar-[A-Za-z0-9_-]+$/', $avatarSeleccionado)) {
     $avatarSeleccionado = '';
 }
 
-$rolMostrar = (string) ($usuarioSesion['rol'] ?? $rolUsuario ?? '');
+$rolInterno = (string) ($usuarioSesion['rol'] ?? $rolUsuario ?? '');
+$rolMostrar = $rolInterno === 'administrador' ? 'Emprendedor' : ucfirst($rolInterno);
 ?>
 
 <header class="topbar">
@@ -133,7 +134,7 @@ $rolMostrar = (string) ($usuarioSesion['rol'] ?? $rolUsuario ?? '');
 
                 <span class="user-role">
                     <?= htmlspecialchars(
-                        ucfirst($rolMostrar),
+                        $rolMostrar,
                         ENT_QUOTES,
                         'UTF-8'
                     ); ?>

@@ -165,7 +165,8 @@ class VentaService
                     $detalle['id_producto'],
                     $detalle['cantidad'],
                     $detalle['precio_unitario'],
-                    $detalle['subtotal']
+                    $detalle['subtotal'],
+                    $idUsuario
                 );
             }
 
@@ -295,7 +296,8 @@ class VentaService
                     $detalle['id_producto'],
                     $detalle['cantidad'],
                     $detalle['precio_unitario'],
-                    $detalle['subtotal']
+                    $detalle['subtotal'],
+                    $idUsuario
                 );
             }
 

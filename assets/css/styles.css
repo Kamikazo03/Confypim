@@ -1451,3 +1451,113 @@ th{
         font-size:18px;
     }
 }
+
+/* ==========================================================
+   PAPELERA DE PRODUCTOS
+   ========================================================== */
+
+.producto-papelera-card{
+    margin-top:18px;
+    padding:16px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+
+.producto-papelera-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.producto-papelera-header h2{
+    font-size:15px;
+    font-weight:600;
+}
+
+.producto-papelera-header p{
+    margin-top:3px;
+    color:#888;
+    font-size:11px;
+}
+
+.producto-papelera-header > button,
+.producto-restaurar{
+    flex-shrink:0;
+    padding:7px 10px;
+    border:0;
+    border-radius:8px;
+    background:var(--primary-light);
+    color:var(--primary-dark);
+    font:inherit;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.producto-papelera-lista{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:12px;
+}
+
+.producto-papelera-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+}
+
+.producto-papelera-item strong,
+.producto-papelera-item small{
+    display:block;
+}
+
+.producto-papelera-item strong{
+    color:var(--text);
+    font-size:12px;
+}
+
+.producto-papelera-item small{
+    margin-top:3px;
+    color:#888;
+    font-size:10px;
+}
+
+.producto-restaurar{
+    background:#E5F4E8;
+    color:#39834A;
+}
+
+@media(max-width:520px){
+    .producto-papelera-card{padding:13px;}
+    .producto-papelera-header{align-items:flex-start;flex-direction:column;}
+    .producto-papelera-header > button{width:100%;}
+    .producto-papelera-item{align-items:flex-start;flex-direction:column;}
+    .producto-restaurar{width:100%;}
+}
+
+/* En pantallas reducidas, la papelera queda después del listado. */
+@media(max-width:1100px){
+    .crud-sidebar{
+        display:contents;
+    }
+
+    .crud-sidebar > .form-card{
+        order:1;
+    }
+
+    .crud-content{
+        order:2;
+    }
+
+    .crud-sidebar > .producto-papelera-card{
+        order:3;
+    }
+}

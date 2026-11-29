@@ -128,6 +128,39 @@ class ProductoModel
         return $producto ?: null;
     }
 
+    /**
+     * Obtiene los productos desactivados del usuario autenticado.
+     *
+     * @return array
+     */
+    public function obtenerInactivos(): array
+    {
+        $idUsuario = obtenerIdUsuarioSesion();
+
+        if ($idUsuario === null) {
+            throw new RuntimeException('No existe un usuario autenticado.');
+        }
+
+        $sql = "
+            SELECT
+                id_producto,
+                nombre,
+                descripcion,
+                precio_unitario,
+                stock_disponible,
+                fecha_creacion
+            FROM producto
+            WHERE activo = 0
+              AND id_usuario = :id_usuario
+            ORDER BY id_producto DESC
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id_usuario' => $idUsuario]);
+
+        return $stmt->fetchAll();
+    }
+
     /* ==========================================================
      * DASHBOARD
      * ========================================================== */
@@ -391,6 +424,34 @@ class ProductoModel
             ':id' => $id,
             ':id_usuario' => $idUsuario
         ]);
+    }
 
+    /**
+     * Restaura un producto enviado previamente a la papelera.
+     * Solo modifica productos pertenecientes al usuario actual.
+     */
+    public function restaurar(int $id): bool
+    {
+        $idUsuario = obtenerIdUsuarioSesion();
+
+        if ($idUsuario === null) {
+            throw new RuntimeException('No existe un usuario autenticado.');
+        }
+
+        $sql = "
+            UPDATE producto
+            SET activo = 1
+            WHERE id_producto = :id
+              AND id_usuario = :id_usuario
+              AND activo = 0
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id' => $id,
+            ':id_usuario' => $idUsuario
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 }

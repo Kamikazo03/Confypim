@@ -45,6 +45,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 "click",
                 restablecerFormulario
             );
+
+        document
+            .getElementById("btnCargarPapeleraProductos")
+            .addEventListener("click", cargarPapeleraProductos);
     }
 
     /**
@@ -236,6 +240,89 @@ document.addEventListener("DOMContentLoaded", () => {
                 "error"
             );
         }
+    }
+
+    /**
+     * ==========================================================
+     * Papelera y restauración
+     * ==========================================================
+     */
+
+    async function cargarPapeleraProductos() {
+        const contenedor = document.getElementById("listaPapeleraProductos");
+        const boton = document.getElementById("btnCargarPapeleraProductos");
+
+        if (contenedor.dataset.abierta === "true") {
+            contenedor.dataset.abierta = "false";
+            contenedor.innerHTML = '<p class="empty-table">La papelera está cerrada.</p>';
+            boton.textContent = "Ver papelera";
+            return;
+        }
+
+        try {
+            const productos = await api.get("ajax/producto.php?accion=inactivos");
+            contenedor.dataset.abierta = "true";
+            boton.textContent = "Ocultar papelera";
+
+            if (!productos.length) {
+                contenedor.innerHTML = '<p class="empty-table">No hay productos en la papelera.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = productos.map((producto) => `
+                <div class="producto-papelera-item">
+                    <div>
+                        <strong>${escaparHTML(producto.nombre)}</strong>
+                        <small>$${Number(producto.precio_unitario).toLocaleString("es-CO")} · Stock: ${Number(producto.stock_disponible)}</small>
+                    </div>
+                    <button type="button" class="producto-restaurar" data-restaurar="${Number(producto.id_producto)}">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar
+                    </button>
+                </div>
+            `).join("");
+
+            contenedor.querySelectorAll("[data-restaurar]").forEach((botonRestaurar) => {
+                botonRestaurar.addEventListener("click", () => {
+                    restaurarProducto(Number(botonRestaurar.dataset.restaurar));
+                });
+            });
+        } catch (error) {
+            console.error(error);
+            mostrarToast("No fue posible cargar la papelera.", "error");
+        }
+    }
+
+    async function restaurarProducto(id) {
+        try {
+            const respuesta = await api.post("ajax/producto.php", {
+                accion: "restaurar",
+                id_producto: id
+            });
+
+            if (!respuesta.success) {
+                mostrarToast(respuesta.message || "No fue posible restaurar el producto.", "error");
+                return;
+            }
+
+            mostrarToast(respuesta.message, "success");
+            await cargarProductos();
+            const contenedor = document.getElementById("listaPapeleraProductos");
+            contenedor.dataset.abierta = "false";
+            await cargarPapeleraProductos();
+        } catch (error) {
+            console.error(error);
+            mostrarToast(error.message || "No fue posible restaurar el producto.", "error");
+        }
+    }
+
+    function escaparHTML(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, (caracter) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[caracter]));
     }
 
     /**

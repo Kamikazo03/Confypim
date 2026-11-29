@@ -141,6 +141,27 @@ $jsPaginaFile = ROOT_PATH . "/assets/js/productos.js";
                             </div>
                         </form>
                     </section>
+
+                    <!-- =======================================================
+                        Papelera de productos
+                    ======================================================== -->
+
+                    <section class="producto-papelera-card">
+                        <div class="producto-papelera-header">
+                            <div>
+                                <h2><i class="fa-solid fa-trash-can"></i> Papelera</h2>
+                                <p>Productos desactivados que puedes restaurar.</p>
+                            </div>
+
+                            <button type="button" id="btnCargarPapeleraProductos">
+                                Ver papelera
+                            </button>
+                        </div>
+
+                        <div id="listaPapeleraProductos" class="producto-papelera-lista">
+                            <p class="empty-table">La papelera está cerrada.</p>
+                        </div>
+                    </section>
                 </aside>
 
                 <!-- =======================================================

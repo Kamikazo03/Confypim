@@ -371,7 +371,7 @@ $avatarActualExiste = $avatarSeleccionado !== null
                                 <input
                                     type="text"
                                     id="perfilRol"
-                                    value="<?= htmlspecialchars(ucfirst($perfil['rol'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                    value="<?= htmlspecialchars(($perfil['rol'] ?? '') === 'administrador' ? 'Emprendedor' : ucfirst($perfil['rol'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                                     readonly>
                             </div>
 
