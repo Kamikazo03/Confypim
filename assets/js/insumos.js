@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let recetaActual = [];
     let recetas = [];
     let productoRecetaEditando = null;
+    let compraIndividualEnProceso = false;
+    let compraMultipleEnProceso = false;
 
     inicializar();
 
@@ -788,6 +790,19 @@ document.addEventListener("DOMContentLoaded", () => {
     async function registrarCompra(event) {
         event.preventDefault();
 
+        if (compraIndividualEnProceso) return;
+
+        const formulario = event.currentTarget;
+        const boton = formulario.querySelector('button[type="submit"]');
+        const textoOriginal = boton?.textContent || "Registrar compra";
+        compraIndividualEnProceso = true;
+
+        if (boton) {
+            boton.disabled = true;
+            boton.textContent = "Registrando compra...";
+            boton.setAttribute("aria-busy", "true");
+        }
+
         const datos = {
             accion: "comprar",
             id_insumo: Number(document.getElementById("insumoCompra").value),
@@ -804,6 +819,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("formCompra").reset();
 
             await cargarInsumos();
+            await cargarMovimientos();
             actualizarUnidadCompra();
 
         } catch (error) {
@@ -812,6 +828,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 error.message || "No fue posible registrar la compra.",
                 "error"
             );
+        } finally {
+            compraIndividualEnProceso = false;
+            if (boton) {
+                boton.disabled = false;
+                boton.textContent = textoOriginal;
+                boton.removeAttribute("aria-busy");
+            }
         }
     }
 
@@ -1193,6 +1216,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function registrarCompraMultiple(event) {
         event.preventDefault();
+
+        if (compraMultipleEnProceso) return;
+
+        const formulario = event.currentTarget;
+        const boton = formulario.querySelector('button[type="submit"]');
+        const textoOriginal = boton?.textContent || "Registrar compra completa";
         const filas = Array.from(document.querySelectorAll("#filasCompraMultiple .insumo-lote-fila"));
         const items = filas.map((fila) => ({
             id_insumo: Number(fila.querySelector(".lote-insumo").value),
@@ -1212,6 +1241,13 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        compraMultipleEnProceso = true;
+        if (boton) {
+            boton.disabled = true;
+            boton.textContent = "Registrando compra...";
+            boton.setAttribute("aria-busy", "true");
+        }
+
         try {
             const respuesta = await enviarPOST({
                 accion: "comprar_multiple",
@@ -1225,6 +1261,13 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             console.error(error);
             mostrarToast(error.message || "No fue posible registrar la compra múltiple.", "error");
+        } finally {
+            compraMultipleEnProceso = false;
+            if (boton) {
+                boton.disabled = false;
+                boton.textContent = textoOriginal;
+                boton.removeAttribute("aria-busy");
+            }
         }
     }
 

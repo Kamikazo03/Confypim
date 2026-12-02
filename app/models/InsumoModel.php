@@ -456,7 +456,7 @@ class InsumoModel
                 (
                     :descripcion,
                     :monto,
-                    CURRENT_DATE(),
+                    CURRENT_TIMESTAMP(),
                     :categoria,
                     :id_usuario
                 )
@@ -698,7 +698,7 @@ class InsumoModel
                 (
                     :descripcion,
                     :monto,
-                    CURRENT_DATE(),
+                    CURRENT_TIMESTAMP(),
                     :categoria,
                     :id_usuario
                 )

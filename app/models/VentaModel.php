@@ -673,16 +673,17 @@ class VentaModel
         $sql = "
             UPDATE producto
             SET stock_disponible =
-                stock_disponible - :cantidad
+                stock_disponible - :cantidad_descontar
             WHERE id_producto = :id_producto
               AND id_usuario = :id_usuario
-              AND stock_disponible >= :cantidad
+              AND stock_disponible >= :cantidad_validar
         ";
 
         $stmt = $this->db->prepare($sql);
 
         $stmt->execute([
-            ':cantidad' => $cantidad,
+            ':cantidad_descontar' => $cantidad,
+            ':cantidad_validar' => $cantidad,
             ':id_producto' => $idProducto,
             ':id_usuario' => $idUsuario
         ]);
