@@ -865,19 +865,19 @@ class VentaModel
      * Registra el ingreso correspondiente a una venta pagada.
      *
      * La restricción UNIQUE de ingreso (id_usuario, id_venta)
-     * protege la operación frente a duplicados.
+     * protege la operación frente a duplicados. La fecha se genera
+     * al momento de registrar el pago, no al crear la venta.
      */
     public function registrarIngresoVenta(
         int $idVenta,
         int $idUsuario,
-        float $monto,
-        string $fecha
+        float $monto
     ): void {
         $sql = "
             INSERT INTO ingreso
                 (monto, fecha_ingreso, id_categoria_ingreso, id_usuario, id_venta)
             VALUES
-                (:monto, :fecha, 1, :usuario, :venta)
+                (:monto, CURRENT_TIMESTAMP(), 1, :usuario, :venta)
             ON DUPLICATE KEY UPDATE
                 id_ingreso = id_ingreso
         ";
@@ -885,7 +885,6 @@ class VentaModel
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
             ':monto' => $monto,
-            ':fecha' => $fecha,
             ':usuario' => $idUsuario,
             ':venta' => $idVenta
         ]);

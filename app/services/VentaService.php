@@ -467,8 +467,7 @@ class VentaService
             $this->ventaModel->registrarIngresoVenta(
                 $idVenta,
                 $idUsuario,
-                (float) $venta['total'],
-                (string) $venta['fecha_venta']
+                (float) $venta['total']
             );
 
             $this->db->commit();

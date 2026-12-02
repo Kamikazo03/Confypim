@@ -114,10 +114,19 @@ class FinanzasModel
             $params[':categoria'] = $categoria;
         }
         if ($busqueda !== '') {
-            $where .= " AND (c.nombre LIKE :busqueda OR " .
-                ($ingreso ? "CAST(m.id_venta AS CHAR)" : "m.descripcion") .
-                " LIKE :busqueda)";
-            $params[':busqueda'] = '%' . $busqueda . '%';
+            if ($ingreso) {
+                // PDO/MySQL puede rechazar la reutilización de un mismo
+                // marcador nombrado cuando las preparaciones son nativas.
+                $where .= " AND (c.nombre LIKE :busqueda_categoria
+                    OR CAST(v.numero_venta AS CHAR) LIKE :busqueda_venta)";
+                $params[':busqueda_categoria'] = '%' . $busqueda . '%';
+                $params[':busqueda_venta'] = '%' . $busqueda . '%';
+            } else {
+                $where .= " AND (c.nombre LIKE :busqueda_categoria
+                    OR m.descripcion LIKE :busqueda_descripcion)";
+                $params[':busqueda_categoria'] = '%' . $busqueda . '%';
+                $params[':busqueda_descripcion'] = '%' . $busqueda . '%';
+            }
         }
         $extra = $ingreso
             ? ", m.id_venta, CASE WHEN m.id_venta IS NULL THEN 'Manual' ELSE CONCAT('Venta #',v.numero_venta) END origen"
